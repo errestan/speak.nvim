@@ -1,0 +1,8 @@
+return {
+  default = {
+    pattern = "_spec%.lua$",
+    ROOT = { "tests/" },
+    lua = "lua5.1",
+    lpath = "tests/?.lua;tests/?/init.lua",
+  },
+}
