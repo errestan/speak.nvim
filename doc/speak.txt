@@ -1,0 +1,117 @@
+*speak.txt*  Read buffer text aloud via Speech Dispatcher
+
+Author:   speak.nvim contributors
+License:  GNU General Public License v2 (see |speak-license|)
+
+==============================================================================
+CONTENTS                                                        *speak-contents*
+
+  1. Introduction .......................... |speak-intro|
+  2. Requirements .......................... |speak-requirements|
+  3. Setup ................................. |speak-setup|
+  4. Keymaps ............................... |speak-keymaps|
+  5. Commands .............................. |speak-commands|
+  6. Configuration ......................... |speak-config|
+  7. Health check .......................... |speak-health|
+  8. License ............................... |speak-license|
+
+==============================================================================
+1. Introduction                                                    *speak-intro*
+
+speak.nvim turns any NeoVim motion into a text-to-speech command. Trigger the
+speak operator, supply a motion, and the covered text is sent to Speech
+Dispatcher to be read aloud.
+
+==============================================================================
+2. Requirements                                                *speak-requirements*
+
+  - NeoVim 0.8+
+  - Speech Dispatcher with the `spd-say` utility
+
+Install Speech Dispatcher: >
+  # Debian / Ubuntu
+  sudo apt install speech-dispatcher
+
+  # Fedora
+  sudo dnf install speech-dispatcher
+<
+
+==============================================================================
+3. Setup                                                           *speak-setup*
+
+Call `setup()` from your NeoVim configuration: >
+
+  require("speak").setup()
+<
+Or with options: >
+
+  require("speak").setup({
+    keymap = "gs",  -- default
+  })
+<
+
+==============================================================================
+4. Keymaps                                                       *speak-keymaps*
+
+                                                              *speak-operator*
+speak.nvim registers an operator that accepts any NeoVim motion. By default
+the operator is mapped to `gs`.
+
+  `gs{motion}`    Speak the text covered by {motion}.
+  `gss`           Speak the current line.
+
+Examples: ~
+  `gsiw`          Speak the current word.
+  `gsap`          Speak the current paragraph.
+  `gs3j`          Speak the next 3 lines.
+  `gss`           Speak the current line.
+
+The key can be changed via |speak-config|.
+
+==============================================================================
+5. Commands                                                      *speak-commands*
+
+                                                                       *:Speak*
+:Speak {text}
+    Send {text} directly to Speech Dispatcher to be read aloud.
+
+                                                                   *:SpeakStop*
+:SpeakStop
+    Cancel any currently playing speech.
+
+==============================================================================
+6. Configuration                                                  *speak-config*
+
+Pass a table to |speak-setup| to override the defaults.
+
+  Options: ~
+
+  `keymap`        (string, default: `"gs"`)
+                The key used as the speak operator. Doubling the key speaks
+                the current line (e.g. `"gs"` → `gss` speaks the line).
+
+  Example: >
+    require("speak").setup({
+      keymap = "<leader>s",
+    })
+<
+
+==============================================================================
+7. Health check                                                   *speak-health*
+
+Run the built-in health check to verify your environment: >
+
+  :checkhealth speak
+<
+This checks that `spd-say` is present on your PATH and that the Speech
+Dispatcher daemon is reachable.
+
+==============================================================================
+8. License                                                       *speak-license*
+
+speak.nvim is distributed under the GNU General Public License version 2.
+
+  https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+
+==============================================================================
+vim:tw=78:ts=8:ft=help:norl:
