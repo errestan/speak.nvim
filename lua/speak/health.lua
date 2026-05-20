@@ -13,7 +13,7 @@ function M.check()
     return
   end
 
-  local result = vim.fn.system({ "spd-say", "--list-output-modules" })
+  vim.fn.system({ "spd-say", "--list-output-modules" })
   if vim.v.shell_error == 0 then
     vim.health.ok("speech-dispatcher daemon is reachable")
   else
