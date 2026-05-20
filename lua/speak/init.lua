@@ -18,10 +18,12 @@ function M.setup(opts)
     speech.speak(vim.api.nvim_get_current_line())
   end, { desc = "Speak current line" })
 
+  pcall(vim.api.nvim_del_user_command, "Speak")
   vim.api.nvim_create_user_command("Speak", function(cmd)
     speech.speak(cmd.args)
   end, { nargs = "+", desc = "Read text aloud via speech-dispatcher" })
 
+  pcall(vim.api.nvim_del_user_command, "SpeakStop")
   vim.api.nvim_create_user_command("SpeakStop", function()
     speech.stop()
   end, { desc = "Stop speech-dispatcher playback" })
