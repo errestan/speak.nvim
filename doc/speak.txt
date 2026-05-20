@@ -90,9 +90,41 @@ Pass a table to |speak-setup| to override the defaults.
                 The key used as the speak operator. Doubling the key speaks
                 the current line (e.g. `"gs"` → `gss` speaks the line).
 
+  `rate`          (number, default: `nil`)
+                Speech rate passed to Speech Dispatcher. Accepts values from
+                -100 (slowest) to 100 (fastest). `nil` uses the system default.
+
+  `pitch`         (number, default: `nil`)
+                Voice pitch passed to Speech Dispatcher. Accepts values from
+                -100 (lowest) to 100 (highest). `nil` uses the system default.
+
+  `volume`        (number, default: `nil`)
+                Output volume passed to Speech Dispatcher. Accepts values from
+                -100 (quietest) to 100 (loudest). `nil` uses the system default.
+
+  `language`      (string, default: `nil`)
+                BCP 47 language code to pass to Speech Dispatcher, e.g. `"en"`,
+                `"fr"`, `"de"`. `nil` uses the system default.
+
+  `output_module` (string, default: `nil`)
+                Speech Dispatcher output module (synthesiser) to use, e.g.
+                `"espeak-ng"`, `"flite"`. Run `:Speak` after installing a module
+                to confirm it works. `nil` uses the system default.
+
+  `voice`         (string, default: `nil`)
+                Voice type to request from Speech Dispatcher, e.g. `"MALE1"`,
+                `"FEMALE1"`. Available values depend on the output module.
+                `nil` uses the system default.
+
   Example: >
     require("speak").setup({
-      keymap = "<leader>s",
+      keymap  = "<leader>s",
+      rate    = 20,
+      pitch   = -10,
+      volume  = 50,
+      language = "en",
+      output_module = "espeak-ng",
+      voice   = "FEMALE1",
     })
 <
 

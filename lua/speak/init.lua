@@ -1,24 +1,19 @@
+local config = require("speak.config")
 local speech = require("speak.speech")
 local operator = require("speak.operator")
 
 local M = {}
 
-M.config = {
-  keymap = "gs",
-}
-
 function M.setup(opts)
-  M.config = vim.tbl_deep_extend("force", M.config, opts or {})
+  config.setup(opts)
 
-  local key = M.config.keymap
+  local key = config.options.keymap
 
-  -- Operator: gs<motion> speaks the covered text.
   vim.keymap.set("n", key, operator.operator_expr, {
     expr = true,
     desc = "Speak motion text",
   })
 
-  -- Convenience: gss speaks the current line (mirrors dd/yy/cc pattern).
   vim.keymap.set("n", key .. key, function()
     speech.speak(vim.api.nvim_get_current_line())
   end, { desc = "Speak current line" })
