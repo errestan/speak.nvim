@@ -10,12 +10,7 @@ local function get_motion_text(type)
     local lines = vim.api.nvim_buf_get_lines(0, start[1] - 1, finish[1], false)
     return table.concat(lines, " ")
   elseif type == "char" then
-    local lines = vim.api.nvim_buf_get_text(
-      0,
-      start[1] - 1, start[2],
-      finish[1] - 1, finish[2] + 1,
-      {}
-    )
+    local lines = vim.api.nvim_buf_get_text(0, start[1] - 1, start[2], finish[1] - 1, finish[2] + 1, {})
     return table.concat(lines, " ")
   elseif type == "block" then
     local lines = {}
