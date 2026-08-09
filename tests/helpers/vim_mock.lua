@@ -41,22 +41,27 @@ local function tbl_contains(tbl, value)
   return false
 end
 
+local function jobstart(cmd, opts)
+  M.last_jobstart = cmd
+  M.last_jobstart_opts = opts
+  return M.jobstart_return or 1
+end
+
+local function notify(msg, level)
+  -- Store notifications so tests can inspect them.
+  M.notifications = M.notifications or {}
+  table.insert(M.notifications, { msg = msg, level = level })
+end
+
 function M.install()
   _G.vim = {
     deepcopy = deep_copy,
     tbl_deep_extend = tbl_deep_extend,
     tbl_contains = tbl_contains,
     log = { levels = log_levels },
-    notify = function(msg, level)
-      -- Store notifications so tests can inspect them.
-      M.notifications = M.notifications or {}
-      table.insert(M.notifications, { msg = msg, level = level })
-    end,
+    notify = notify,
     fn = {
-      jobstart = function(cmd, _opts)
-        M.last_jobstart = cmd
-        return 1
-      end,
+      jobstart = jobstart,
     },
   }
 end
@@ -64,15 +69,11 @@ end
 function M.reset()
   M.notifications = {}
   M.last_jobstart = nil
+  M.last_jobstart_opts = nil
+  M.jobstart_return = 1
   if _G.vim then
-    _G.vim.fn.jobstart = function(cmd, _opts)
-      M.last_jobstart = cmd
-      return 1
-    end
-    _G.vim.notify = function(msg, level)
-      M.notifications = M.notifications or {}
-      table.insert(M.notifications, { msg = msg, level = level })
-    end
+    _G.vim.fn.jobstart = jobstart
+    _G.vim.notify = notify
   end
 end
 

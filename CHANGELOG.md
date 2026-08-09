@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Visual-mode `gs` mapping to speak the current selection (charwise,
+  linewise, and blockwise).
+- Neovim integration test suite run in CI against stable and nightly.
+
 ### Fixed
 
 - Text starting with `-` (comments, list items, diff lines, `:Speak --stop`)
@@ -17,6 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reconfiguring `keymap` via `setup()` no longer leaves the previous keymap
   dangling.
 - `setup()` no longer mutates the caller's options table.
+- Charwise motions ending at end-of-line no longer risk an out-of-range
+  error; the end column is clamped to the line length.
+- `spd-say` output is only reported as an error when the process exits
+  non-zero, instead of treating every stderr line (including warnings) as an
+  error. A failure to launch `spd-say` is now reported explicitly.
 
 ### Changed
 

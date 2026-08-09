@@ -92,6 +92,31 @@ describe("speech", function()
     end)
   end)
 
+  describe("error handling", function()
+    it("notifies when jobstart fails to start", function()
+      vim_mock.jobstart_return = -1
+      speech.speak("test")
+      assert.equals(1, #vim_mock.notifications)
+      assert.equals(vim.log.levels.ERROR, vim_mock.notifications[1].level)
+    end)
+
+    it("does not notify on a successful (zero) exit", function()
+      speech.speak("test")
+      vim_mock.last_jobstart_opts.on_exit(0, 0)
+      assert.equals(0, #vim_mock.notifications)
+    end)
+
+    it("notifies with buffered stderr on a non-zero exit", function()
+      speech.speak("test")
+      local opts = vim_mock.last_jobstart_opts
+      opts.on_stderr(0, { "boom", "" })
+      opts.on_exit(0, 1)
+      assert.equals(1, #vim_mock.notifications)
+      assert.truthy(vim_mock.notifications[1].msg:match("code 1"))
+      assert.truthy(vim_mock.notifications[1].msg:match("boom"))
+    end)
+  end)
+
   describe("stop", function()
     it("calls spd-say --stop", function()
       speech.stop()

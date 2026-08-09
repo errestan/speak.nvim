@@ -68,12 +68,14 @@ the operator is mapped to `gs`.
 
   `gs{motion}`    Speak the text covered by {motion}.
   `gss`           Speak the current line.
+  `gs` (visual)   Speak the current visual selection.
 
 Examples: ~
   `gsiw`          Speak the current word.
   `gsap`          Speak the current paragraph.
   `gs3j`          Speak the next 3 lines.
   `gss`           Speak the current line.
+  `{Visual}gs`    Speak the highlighted selection.
 
 The key can be changed via |speak-config|.
 

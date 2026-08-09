@@ -40,6 +40,7 @@ Using [lazy.nvim](https://github.com/folke/lazy.nvim):
 |--------|--------|
 | `gs<motion>` | Speak text covered by motion |
 | `gss` | Speak current line |
+| `gs` (visual) | Speak the current selection |
 
 Examples:
 

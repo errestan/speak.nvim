@@ -37,16 +37,33 @@ function M.speak(text)
     return
   end
 
-  vim.fn.jobstart(build_cmd(text), {
+  local stderr = {}
+  local job = vim.fn.jobstart(build_cmd(text), {
     on_stderr = function(_, data)
+      -- Buffer stderr; spd-say can emit non-fatal warnings, so only surface it
+      -- if the process actually fails (checked in on_exit).
       for _, line in ipairs(data) do
         if line ~= "" then
-          vim.notify("speak.nvim: " .. line, vim.log.levels.ERROR)
+          table.insert(stderr, line)
         end
+      end
+    end,
+    on_exit = function(_, code)
+      if code ~= 0 then
+        local msg = "speak.nvim: spd-say exited with code " .. code
+        if #stderr > 0 then
+          msg = msg .. "\n" .. table.concat(stderr, "\n")
+        end
+        vim.notify(msg, vim.log.levels.ERROR)
       end
     end,
     detach = false,
   })
+
+  -- jobstart returns 0 (invalid args) or -1 (not executable) on failure.
+  if job <= 0 then
+    vim.notify("speak.nvim: failed to start spd-say (is it installed?)", vim.log.levels.ERROR)
+  end
 end
 
 function M.stop()

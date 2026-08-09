@@ -4,14 +4,14 @@ local operator = require("speak.operator")
 
 local M = {}
 
--- Keys mapped by the most recent setup() call, so a reconfigure can remove them
--- before mapping the new key (otherwise a changed keymap would leave the old one
--- dangling and still shadowing whatever it clobbered).
+-- { mode, lhs } pairs mapped by the most recent setup() call, so a reconfigure
+-- can remove them before mapping the new key (otherwise a changed keymap would
+-- leave the old one dangling and still shadowing whatever it clobbered).
 local mapped_keys = {}
 
 local function clear_keymaps()
-  for _, key in ipairs(mapped_keys) do
-    pcall(vim.keymap.del, "n", key)
+  for _, m in ipairs(mapped_keys) do
+    pcall(vim.keymap.del, m[1], m[2])
   end
   mapped_keys = {}
 end
@@ -33,6 +33,13 @@ function M.setup(opts)
     desc = "Speak motion text",
   })
 
+  -- ":<C-u>" (not <Cmd>) so Neovim leaves visual mode and updates '< '> before
+  -- speak_visual() reads them.
+  vim.keymap.set("x", key, ":<C-u>lua require('speak.operator').speak_visual()<CR>", {
+    silent = true,
+    desc = "Speak selection",
+  })
+
   -- Double the final character to speak the current line, matching the
   -- gcc/gqq convention (e.g. "gs" -> "gss").
   local line_key = key .. key:sub(-1)
@@ -40,7 +47,7 @@ function M.setup(opts)
     speech.speak(vim.api.nvim_get_current_line())
   end, { desc = "Speak current line" })
 
-  mapped_keys = { key, line_key }
+  mapped_keys = { { "n", key }, { "x", key }, { "n", line_key } }
 end
 
 return M
