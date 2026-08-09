@@ -25,6 +25,9 @@ local function build_cmd(text)
     table.insert(cmd, "--voice-type=" .. opts.voice)
   end
 
+  -- End-of-options marker so text starting with '-' (comments, list items,
+  -- diff lines, ':Speak --stop') is treated as speech, not as spd-say flags.
+  table.insert(cmd, "--")
   table.insert(cmd, text)
   return cmd
 end

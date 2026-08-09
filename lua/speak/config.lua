@@ -28,12 +28,18 @@ local function validate_range(name, value)
 end
 
 function M.setup(opts)
-  opts = opts or {}
+  -- Copy so validation never mutates the caller's table.
+  opts = vim.deepcopy(opts or {})
 
   for _, name in ipairs({ "rate", "pitch", "volume" }) do
     if not validate_range(name, opts[name]) then
       opts[name] = nil
     end
+  end
+
+  if opts.keymap ~= nil and type(opts.keymap) ~= "string" and opts.keymap ~= false then
+    vim.notify("speak.nvim: 'keymap' must be a string or false", vim.log.levels.ERROR)
+    opts.keymap = nil
   end
 
   M.options = vim.tbl_deep_extend("force", M.defaults, opts)

@@ -31,6 +31,27 @@ describe("config", function()
     end)
   end)
 
+  describe("keymap validation", function()
+    it("accepts false to disable keymaps", function()
+      config.setup({ keymap = false })
+      assert.equals(false, config.options.keymap)
+    end)
+
+    it("rejects a non-string, non-false keymap and keeps the default", function()
+      config.setup({ keymap = 123 })
+      assert.equals("gs", config.options.keymap)
+      assert.equals(1, #vim_mock.notifications)
+    end)
+  end)
+
+  describe("opts table", function()
+    it("does not mutate the caller's table on validation failure", function()
+      local opts = { rate = 999 }
+      config.setup(opts)
+      assert.equals(999, opts.rate)
+    end)
+  end)
+
   describe("rate validation", function()
     it("accepts valid rate values", function()
       config.setup({ rate = 0 })

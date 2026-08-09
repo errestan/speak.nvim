@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Text starting with `-` (comments, list items, diff lines, `:Speak --stop`)
+  is now spoken instead of being parsed as `spd-say` options, by passing a
+  `--` end-of-options marker before the text.
+- The current-line mapping is now `gss` (doubling the final key) instead of
+  `gsgs`, matching the documentation and the `gcc`/`gqq` convention.
+- Reconfiguring `keymap` via `setup()` no longer leaves the previous keymap
+  dangling.
+- `setup()` no longer mutates the caller's options table.
+
+### Changed
+
+- `:Speak` and `:SpeakStop` are now defined at plugin load, so they work
+  without calling `setup()`; `setup()` is only needed for keymaps.
+- `keymap = false` disables all keymaps (commands still work), keeping the
+  built-in `gs` intact.
+- Non-string, non-`false` `keymap` values are rejected with a notification.
+
 ## [0.1.0] - 2026-05-20
 
 ### Added

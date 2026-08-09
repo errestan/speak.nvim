@@ -39,6 +39,9 @@ Install Speech Dispatcher: >
 ==============================================================================
 3. Setup                                                           *speak-setup*
 
+The `:Speak` and `:SpeakStop` commands are available as soon as the plugin is
+loaded; calling `setup()` is only needed to register the keymaps.
+
 Call `setup()` from your NeoVim configuration: >
 
   require("speak").setup()
@@ -49,6 +52,12 @@ Or with options: >
     keymap = "gs",  -- default
   })
 <
+To use the commands only, without any keymaps: >
+
+  require("speak").setup({ keymap = false })
+<
+Note: the default keymap `gs` overrides NeoVim's built-in `gs` (|gs|, sleep).
+Set `keymap` to another key, or to `false`, to keep the built-in.
 
 ==============================================================================
 4. Keymaps                                                       *speak-keymaps*
@@ -86,9 +95,11 @@ Pass a table to |speak-setup| to override the defaults.
 
   Options: ~
 
-  `keymap`        (string, default: `"gs"`)
-                The key used as the speak operator. Doubling the key speaks
-                the current line (e.g. `"gs"` → `gss` speaks the line).
+  `keymap`        (string or false, default: `"gs"`)
+                The key used as the speak operator. Doubling the final
+                character speaks the current line (e.g. `"gs"` → `gss` speaks
+                the line). Set to `false` to register no keymaps. The default
+                `gs` overrides the built-in |gs| (sleep) command.
 
   `rate`          (number, default: `nil`)
                 Speech rate passed to Speech Dispatcher. Accepts values from

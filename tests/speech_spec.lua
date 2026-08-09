@@ -77,6 +77,13 @@ describe("speech", function()
       end
     end)
 
+    it("inserts -- before the text so leading-dash text is not parsed as flags", function()
+      speech.speak("--stop")
+      local cmd = vim_mock.last_jobstart
+      assert.equals("--stop", cmd[#cmd])
+      assert.equals("--", cmd[#cmd - 1])
+    end)
+
     it("always places text as the last argument", function()
       config.setup({ rate = 10, pitch = 5, volume = 20, language = "en" })
       speech.speak("spoken text")
