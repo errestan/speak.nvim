@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Visual-mode `gs` mapping to speak the current selection (charwise,
   linewise, and blockwise).
 - Neovim integration test suite run in CI against stable and nightly.
+- `:checkhealth speak` now validates a configured `output_module` against the
+  daemon's available modules and reports when the default is in use.
 
 ### Fixed
 
@@ -36,6 +38,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `keymap = false` disables all keymaps (commands still work), keeping the
   built-in `gs` intact.
 - Non-string, non-`false` `keymap` values are rejected with a notification.
+- The release workflow reuses the CI workflow and fails when the tagged
+  version has no `CHANGELOG.md` entry, instead of publishing an empty release.
+- Shared `.codespellrc` so CI and pre-commit use the same spell-check config.
 
 ## [0.1.0] - 2026-05-20
 

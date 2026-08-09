@@ -6,8 +6,13 @@ on:
       - "v*"
 
 jobs:
+  checks:
+    name: CI
+    uses: ./.github/workflows/ci.yaml
+
   release:
     name: Create Release
+    needs: checks
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -15,30 +20,15 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Install dependencies
-        run: sudo apt-get install -y lua-busted lua-check codespell
-
-      - name: Check formatting
-        uses: JohnnyMorganz/stylua-action@v5
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          version: latest
-          args: --check lua/
-
-      - name: Check spelling
-        run: codespell
-
-      - name: Lint
-        run: make lint
-
-      - name: Test
-        run: make test
-
       - name: Extract changelog notes
         id: changelog
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           NOTES=$(awk "/^## \[$VERSION\]/{found=1; next} /^## \[/{if(found) exit} found" CHANGELOG.md)
+          if [ -z "$(printf '%s' "$NOTES" | tr -d '[:space:]')" ]; then
+            echo "::error::No changelog entry found for $VERSION in CHANGELOG.md"
+            exit 1
+          fi
           printf 'notes<<EOF\n%s\nEOF\n' "$NOTES" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub release

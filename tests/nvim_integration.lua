@@ -29,6 +29,8 @@ check(":SpeakStop exists before setup", vim.fn.exists(":SpeakStop") == 2)
 local speak = require("speak")
 speak.setup()
 
+check("health module exposes check()", type(require("speak.health").check) == "function")
+
 check("gs operator mapped (n)", vim.fn.maparg("gs", "n") ~= "")
 check("gss line mapped (n)", vim.fn.maparg("gss", "n") ~= "")
 check("gs selection mapped (x)", vim.fn.maparg("gs", "x") ~= "")
