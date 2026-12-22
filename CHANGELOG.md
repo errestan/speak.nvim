@@ -17,6 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Motions and selections over multibyte text no longer cut characters in
+  half (e.g. `gsl` on `日`, or a selection ending on `é`). Blockwise
+  selections now use screen columns, so double-width characters and `$`
+  blocks are read correctly, and visual selections respect `'selection'`.
+  Text is now read with `getregion()`.
+- Spoken text no longer includes indentation, blank lines or the padding of
+  short lines in a block selection.
 - Speaking more than 128 KiB of text (e.g. `gsG` on a large file) no longer
   fails with a Lua error (`E903: argument list too long`). Long text is split
   at whitespace into chunks and spoken in order.
