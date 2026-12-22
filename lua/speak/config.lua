@@ -8,6 +8,7 @@ M.defaults = {
   language = nil, -- language code, e.g. "en", "fr", "de"
   output_module = nil, -- speech-dispatcher output module, e.g. "espeak-ng"
   voice = nil, -- voice type, e.g. "male1", "female1" (see M.voices)
+  interrupt = false, -- stop current speech when new speech starts, instead of queueing
 }
 
 -- Voice types spd-say accepts. It compares them case-sensitively in lower
@@ -49,6 +50,11 @@ function M.setup(opts)
       vim.notify(("speak.nvim: 'voice' must be one of: %s"):format(table.concat(M.voices, ", ")), vim.log.levels.ERROR)
       opts.voice = nil
     end
+  end
+
+  if opts.interrupt ~= nil and type(opts.interrupt) ~= "boolean" then
+    vim.notify("speak.nvim: 'interrupt' must be true or false", vim.log.levels.ERROR)
+    opts.interrupt = nil
   end
 
   if opts.keymap ~= nil and type(opts.keymap) ~= "string" and opts.keymap ~= false then

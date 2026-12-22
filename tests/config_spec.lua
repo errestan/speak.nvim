@@ -44,6 +44,23 @@ describe("config", function()
     end)
   end)
 
+  describe("interrupt", function()
+    it("defaults to false", function()
+      assert.equals(false, config.options.interrupt)
+    end)
+
+    it("accepts true", function()
+      config.setup({ interrupt = true })
+      assert.equals(true, config.options.interrupt)
+    end)
+
+    it("rejects a non-boolean and keeps the default", function()
+      config.setup({ interrupt = "yes" })
+      assert.equals(false, config.options.interrupt)
+      assert.equals(1, #vim_mock.notifications)
+    end)
+  end)
+
   describe("opts table", function()
     it("does not mutate the caller's table on validation failure", function()
       local opts = { rate = 999 }
