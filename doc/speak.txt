@@ -67,7 +67,7 @@ speak.nvim registers an operator that accepts any NeoVim motion. By default
 the operator is mapped to `gs`.
 
   `gs{motion}`    Speak the text covered by {motion}.
-  `gss`           Speak the current line.
+  `[count]gss`    Speak the current line, or [count] lines.
   `gs` (visual)   Speak the current visual selection.
 
 Examples: ~
@@ -76,6 +76,9 @@ Examples: ~
   `gs3j`          Speak the next 3 lines.
   `gss`           Speak the current line.
   `{Visual}gs`    Speak the highlighted selection.
+  `3gss`          Speak the current line and the two below it.
+
+`.` repeats the last `gs{motion}` or `gss`, like any other operator.
 
 The key can be changed via |speak-config|.
 
