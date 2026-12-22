@@ -5,13 +5,19 @@
 
 vim.opt.runtimepath:append(vim.fn.getcwd())
 
+-- Write lines directly: after :checkhealth, print() in headless mode no longer
+-- ends each message with a newline.
+local function say(line)
+  io.stdout:write(line, "\n")
+end
+
 local failures = 0
 local function check(name, cond)
   if cond then
-    print("ok   - " .. name)
+    say("ok   - " .. name)
   else
     failures = failures + 1
-    print("FAIL - " .. name)
+    say("FAIL - " .. name)
   end
 end
 
@@ -212,7 +218,7 @@ check("old gs removed after rebind", vim.fn.maparg("gs", "n") == "")
 check("new keymap mapped after rebind", vim.fn.maparg("<localleader>z", "n") ~= "")
 
 if failures > 0 then
-  print(failures .. " check(s) failed")
+  say(failures .. " check(s) failed")
   vim.cmd("cquit 1")
 end
-print("all integration checks passed")
+say("all integration checks passed")
