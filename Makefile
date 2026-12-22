@@ -7,7 +7,7 @@ test-nvim:
 	nvim --headless -u NONE -i NONE -l tests/nvim_integration.lua
 
 lint:
-	luacheck lua/ tests/
+	luacheck lua/ tests/ plugin/
 
 format:
-	stylua lua/ tests/
+	stylua lua/ tests/ plugin/
