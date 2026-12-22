@@ -150,8 +150,12 @@ Run the built-in health check to verify your environment: >
 
   :checkhealth speak
 <
-This checks that `spd-say` is present on your PATH and that the Speech
-Dispatcher daemon is reachable.
+This checks that:
+
+  - `spd-say` is present on your PATH,
+  - the Speech Dispatcher daemon is reachable, and
+  - the configured `output_module`, if any, is one the daemon has installed.
+    A missing module is a common cause of no speech at all.
 
 ==============================================================================
 8. License                                                       *speak-license*

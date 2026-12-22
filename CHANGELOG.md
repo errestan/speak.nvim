@@ -55,6 +55,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Non-string, non-`false` `keymap` values are rejected with a notification.
 - The release workflow reuses the CI workflow and fails when the tagged
   version has no `CHANGELOG.md` entry, instead of publishing an empty release.
+- README documents every option and the health check.
+- CI pins the StyLua version, and `plugin/` is now linted and
+  format-checked along with `lua/` and `tests/`.
 - Shared `.codespellrc` so CI and pre-commit use the same spell-check config.
 
 ## [0.1.0] - 2026-05-20

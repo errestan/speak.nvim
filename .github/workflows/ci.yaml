@@ -22,8 +22,9 @@ jobs:
         uses: JohnnyMorganz/stylua-action@v5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          version: latest
-          args: --check lua/ tests/
+          # Pinned: a new StyLua release can change formatting and fail CI.
+          version: 2.5.2
+          args: --check lua/ tests/ plugin/
 
       - name: Check spelling
         run: codespell

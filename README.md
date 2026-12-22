@@ -77,6 +77,35 @@ require("speak").setup({
 > **Note:** the default `gs` overrides NeoVim's built-in `gs` (sleep). Choose
 > another key, or set `keymap = false`, to keep the built-in.
 
+Speech options are passed to `spd-say`; leave any of them unset to use the
+Speech Dispatcher default.
+
+| Option | Type | Description |
+|--------|------|-------------|
+| `rate` | number, -100 to 100 | Speech rate |
+| `pitch` | number, -100 to 100 | Voice pitch |
+| `volume` | number, -100 to 100 | Output volume |
+| `language` | string | Language code, e.g. `"en"`, `"fr"` |
+| `output_module` | string | Synthesiser, e.g. `"espeak-ng"` (see `spd-say -O`) |
+| `voice` | string | `"male1"`–`"male3"`, `"female1"`–`"female3"`, `"child_male"`, `"child_female"` |
+
+```lua
+require("speak").setup({
+  keymap = "<leader>s",
+  rate = 20,
+  language = "en",
+  output_module = "espeak-ng",
+  voice = "female1",
+})
+```
+
+See `:help speak-config` for details.
+
+## Health check
+
+Run `:checkhealth speak` to check that `spd-say` is installed, the Speech
+Dispatcher daemon is reachable, and any configured `output_module` exists.
+
 ## License
 
 [GNU General Public License v2.0](LICENSE)
