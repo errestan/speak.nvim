@@ -5,8 +5,8 @@
 
 vim.opt.runtimepath:append(vim.fn.getcwd())
 
--- Write lines directly: after :checkhealth, print() in headless mode no longer
--- ends each message with a newline.
+-- Write lines directly rather than with print(), which in headless mode does
+-- not always end a message with a newline.
 local function say(line)
   io.stdout:write(line, "\n")
 end
@@ -164,20 +164,35 @@ check(
 )
 
 -- :checkhealth reports a configured output module as available or missing.
+-- Call the check directly and capture what it reports: since Neovim 0.13,
+-- :checkhealth fills its buffer asynchronously, so reading it is unreliable.
 local function health_report()
-  vim.cmd("checkhealth speak")
-  local text = table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n")
-  vim.cmd("bwipeout!")
-  return text
+  local lines = {}
+  local saved = {}
+  for _, kind in ipairs({ "start", "ok", "info", "warn", "error" }) do
+    saved[kind] = vim.health[kind]
+    vim.health[kind] = function(msg)
+      table.insert(lines, kind:upper() .. " " .. msg)
+    end
+  end
+  local ok, err = pcall(require("speak.health").check)
+  for kind, fn in pairs(saved) do
+    vim.health[kind] = fn
+  end
+  assert(ok, err)
+  return table.concat(lines, "\n")
 end
 local config = require("speak.config")
 config.setup({ output_module = "espeak-ng" })
 local report = health_report()
 check("health finds spd-say", report:find("spd%-say found") ~= nil)
-check("health accepts an installed module", report:find("output_module 'espeak%-ng' is available") ~= nil)
+check("health accepts an installed module", report:find("OK configured output_module 'espeak%-ng' is available") ~= nil)
 config.setup({ output_module = "nonexistent" })
 report = health_report()
-check("health warns about a missing module", report:find("'nonexistent' is not in the daemon's module list") ~= nil)
+check(
+  "health warns about a missing module",
+  report:find("WARN configured output_module 'nonexistent' is not in the daemon's module list") ~= nil
+)
 speak.setup()
 
 vim.notify = real_notify
