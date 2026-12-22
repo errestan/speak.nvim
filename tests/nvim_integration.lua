@@ -235,6 +235,29 @@ captured = nil
 local ok = pcall(feed, "gs$")
 check("gs$ to end-of-line does not error", ok and captured == "hello world")
 
+-- :Speak without text speaks lines from its range
+vim.api.nvim_buf_set_lines(0, 0, -1, false, { "  one", "", "two", "three" })
+vim.api.nvim_win_set_cursor(0, { 3, 0 })
+captured = nil
+vim.cmd("Speak")
+check(":Speak with no text speaks the current line", captured == "two")
+captured = nil
+vim.cmd("1,3Speak")
+check(":1,3Speak speaks the range, trimmed, skipping blank lines", captured == "one two")
+captured = nil
+vim.cmd("%Speak")
+check(":%Speak speaks the whole buffer", captured == "one two three")
+vim.api.nvim_win_set_cursor(0, { 3, 0 })
+captured = nil
+feed("Vj:Speak<CR>")
+check(":'<,'>Speak speaks the visual lines", captured == "two three")
+captured = nil
+vim.cmd("1Speak hello there")
+check(":Speak with text speaks the text, not the range", captured == "hello there")
+captured = nil
+vim.cmd("2Speak")
+check(":Speak on a blank line speaks nothing", captured == nil)
+
 -- keymap = false disables keymaps but keeps the commands
 speak.setup({ keymap = false })
 check("keymap=false removes gs (n)", vim.fn.maparg("gs", "n") == "")

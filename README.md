@@ -56,6 +56,7 @@ Examples:
 | Command | Action |
 |---------|--------|
 | `:Speak <text>` | Speak an arbitrary string |
+| `:[range]Speak` | Speak the lines in `[range]` (default: current line), e.g. `:%Speak`, `:'<,'>Speak` |
 | `:SpeakStop` | Stop current playback |
 
 ## Configuration

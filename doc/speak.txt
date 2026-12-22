@@ -86,6 +86,12 @@ The key can be changed via |speak-config|.
 :Speak {text}
     Send {text} directly to Speech Dispatcher to be read aloud.
 
+:[range]Speak
+    Without {text}, speak the lines in [range] (default: the current line),
+    e.g. `:%Speak` for the whole buffer or `:'<,'>Speak` for the lines of
+    the last visual selection. Leading and trailing whitespace is dropped
+    and blank lines are skipped. A range is ignored when {text} is given.
+
                                                                    *:SpeakStop*
 :SpeakStop
     Cancel any currently playing speech.

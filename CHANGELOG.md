@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `:[range]Speak` with no text speaks the lines in the range (default: the
+  current line), e.g. `:%Speak` or `:'<,'>Speak`.
 - Visual-mode `gs` mapping to speak the current selection (charwise,
   linewise, and blockwise).
 - Neovim integration test suite run in CI against stable and nightly.
