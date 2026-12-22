@@ -40,7 +40,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        neovim: [stable, nightly]
+        # v0.10.0 is the oldest supported release (see README).
+        neovim: [v0.10.0, stable, nightly]
 
     steps:
       - uses: actions/checkout@v5

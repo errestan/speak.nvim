@@ -6,7 +6,7 @@ A NeoVim plugin that reads buffer text aloud using [Speech Dispatcher](https://f
 
 ## Requirements
 
-- NeoVim 0.8+
+- NeoVim 0.10+
 - `spd-say` (part of the `speech-dispatcher` package)
 
 ```sh

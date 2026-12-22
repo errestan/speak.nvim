@@ -25,7 +25,7 @@ Dispatcher to be read aloud.
 ==============================================================================
 2. Requirements                                                *speak-requirements*
 
-  - NeoVim 0.8+
+  - NeoVim 0.10+
   - Speech Dispatcher with the `spd-say` utility
 
 Install Speech Dispatcher: >
