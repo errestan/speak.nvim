@@ -14,6 +14,10 @@ M.max_chunk = 8192
 local queue = {}
 local current = nil
 
+-- Number of `spd-say --stop` processes still running. New speech waits for
+-- them: started earlier, it could reach the daemon first and be stopped too.
+local stopping = 0
+
 local function build_cmd(text)
   local opts = config.options
   local cmd = { "spd-say", "--wait" }
@@ -89,7 +93,7 @@ local function fail(msg)
 end
 
 local function run_next()
-  if current or #queue == 0 then
+  if current or stopping > 0 or #queue == 0 then
     return
   end
 
@@ -160,8 +164,23 @@ function M.stop()
     pcall(vim.fn.jobstop, current.job)
     current = nil
   end
-  -- No opts table: an empty {} reaches jobstart as a list and raises E475.
-  pcall(vim.fn.jobstart, { "spd-say", "--stop" })
+  stopping = stopping + 1
+  local ok, job = pcall(vim.fn.jobstart, { "spd-say", "--stop" }, {
+    on_exit = function()
+      stopping = stopping - 1
+      run_next()
+    end,
+  })
+  if not ok or job <= 0 then
+    stopping = stopping - 1
+  end
+end
+
+-- Forget all queue and job state. For tests only.
+function M._reset()
+  queue = {}
+  current = nil
+  stopping = 0
 end
 
 -- True while speech from this plugin is playing or queued.

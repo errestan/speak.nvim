@@ -27,13 +27,15 @@ end
 
 -- A fake spd-say on PATH so the real job/queue code runs without audio. Each
 -- invocation appends its arguments (separated by \1) and a \0 to the log.
--- SPEAK_FAKE_SLEEP makes speaking calls block, to test stopping mid-speech.
+-- SPEAK_FAKE_SLEEP makes speaking calls block, to test stopping mid-speech;
+-- SPEAK_FAKE_STOP_SLEEP delays --stop before it is logged.
 local fake_dir = vim.fn.tempname()
 vim.fn.mkdir(fake_dir, "p")
 local fake_log = fake_dir .. "/log"
 vim.fn.writefile({
   "#!/bin/sh",
   'if [ "$1" = "--list-output-modules" ]; then printf "espeak-ng\\ndummy\\n"; exit 0; fi',
+  'if [ "$1" = "--stop" ] && [ -n "$SPEAK_FAKE_STOP_SLEEP" ]; then sleep "$SPEAK_FAKE_STOP_SLEEP"; fi',
   'for a in "$@"; do printf "%s\\001" "$a" >> "$SPEAK_FAKE_LOG"; done',
   'printf "\\000" >> "$SPEAK_FAKE_LOG"',
   'if [ "$1" != "--stop" ] && [ -n "$SPEAK_FAKE_SLEEP" ]; then sleep "$SPEAK_FAKE_SLEEP"; fi',
@@ -146,6 +148,20 @@ check(":SpeakStop sends spd-say --stop", stops == 1)
 check(":SpeakStop prevents the second chunk", texts == 1)
 check("killed job reports no error", #notifications == 0)
 vim.env.SPEAK_FAKE_SLEEP = nil
+
+-- Speech started right after :SpeakStop must reach spd-say after the --stop,
+-- or the daemon would stop it too. A slow --stop makes a race show up.
+fake_calls()
+vim.env.SPEAK_FAKE_STOP_SLEEP = "0.3"
+vim.cmd("SpeakStop")
+speech.speak("after the stop")
+wait_idle()
+vim.env.SPEAK_FAKE_STOP_SLEEP = nil
+calls = fake_calls()
+check(
+  "speech after :SpeakStop is sent after spd-say --stop",
+  #calls == 2 and calls[1][1] == "--stop" and calls[2][#calls[2]] == "after the stop"
+)
 
 -- :checkhealth reports a configured output module as available or missing.
 local function health_report()

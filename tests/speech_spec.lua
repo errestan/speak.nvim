@@ -6,8 +6,8 @@ local speech = require("speak.speech")
 
 describe("speech", function()
   before_each(function()
-    -- Clear any queue or running job left over from the previous test.
-    speech.stop()
+    -- Forget any queue, running job or pending --stop from the previous test.
+    speech._reset()
     vim_mock.reset()
     config.setup({})
   end)
@@ -253,17 +253,32 @@ describe("speech", function()
       assert.equals(0, #vim_mock.notifications)
     end)
 
-    it("lets new speech start immediately after a stop", function()
+    it("holds new speech until spd-say --stop has finished", function()
       speech.speak("first")
       local first = vim_mock.jobstarts[1]
       speech.stop()
+      local stop_job = vim_mock.last_jobstart_opts
       speech.speak("again")
+      -- Started now, "again" could reach the daemon before --stop does.
+      assert.equals("--stop", vim_mock.last_jobstart[2])
+      assert.is_true(speech.is_speaking())
+
+      stop_job.on_exit(0, 0)
       local last = vim_mock.last_jobstart
       assert.equals("again", last[#last])
 
       -- The old job exiting late must not disturb the new one.
       first.opts.on_exit(0, 0)
       assert.is_true(speech.is_speaking())
+    end)
+
+    it("does not block speech if spd-say --stop cannot start", function()
+      vim_mock.jobstart_return = -1
+      speech.stop()
+      vim_mock.jobstart_return = nil
+      speech.speak("hello")
+      local last = vim_mock.last_jobstart
+      assert.equals("hello", last[#last])
     end)
   end)
 end)
