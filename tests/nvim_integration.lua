@@ -163,6 +163,35 @@ check(
   #calls == 2 and calls[1][1] == "--stop" and calls[2][#calls[2]] == "after the stop"
 )
 
+-- interrupt = true replaces current speech instead of queueing after it.
+require("speak.config").setup({ interrupt = true })
+fake_calls()
+notifications = {}
+vim.env.SPEAK_FAKE_SLEEP = "5"
+speech.speak("first")
+vim.wait(2000, function()
+  local f = io.open(fake_log, "rb")
+  if f then
+    f:close()
+  end
+  return f ~= nil
+end, 10)
+vim.env.SPEAK_FAKE_SLEEP = nil
+speech.speak("replacement")
+check(
+  "interrupt finishes promptly",
+  vim.wait(2000, function()
+    return not speech.is_speaking()
+  end, 10)
+)
+calls = fake_calls()
+check(
+  "interrupt stops current speech, then speaks the new text",
+  #calls == 3 and calls[2][1] == "--stop" and calls[3][#calls[3]] == "replacement"
+)
+check("interrupt reports no error", #notifications == 0)
+require("speak.config").setup({})
+
 -- :checkhealth reports a configured output module as available or missing.
 -- Call the check directly and capture what it reports: since Neovim 0.13,
 -- :checkhealth fills its buffer asynchronously, so reading it is unreliable.

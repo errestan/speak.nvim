@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `interrupt` option: when `true`, new speech replaces current speech
+  instead of being queued after it.
 - Visual-mode `gs` mapping to speak the current selection (charwise,
   linewise, and blockwise).
 - Neovim integration test suite run in CI against stable and nightly.

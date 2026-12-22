@@ -228,6 +228,44 @@ describe("speech", function()
     end)
   end)
 
+  describe("interrupt", function()
+    it("queues new speech by default", function()
+      speech.speak("first")
+      speech.speak("second")
+      assert.equals(0, #vim_mock.jobstops)
+      assert.equals(1, #vim_mock.jobstarts)
+    end)
+
+    it("stops current speech and drops the queue before speaking", function()
+      config.setup({ interrupt = true })
+      speech.speak("first")
+      speech.speak("queued")
+      speech.speak("new")
+      -- "queued" interrupted "first" and was itself interrupted by "new".
+      assert.equals(1, #vim_mock.jobstops)
+      local stop_jobs = {}
+      for _, job in ipairs(vim_mock.jobstarts) do
+        if job.cmd[2] == "--stop" then
+          table.insert(stop_jobs, job)
+        end
+      end
+      assert.equals(2, #stop_jobs)
+
+      for _, job in ipairs(stop_jobs) do
+        job.opts.on_exit(0, 0)
+      end
+      local last = vim_mock.last_jobstart
+      assert.equals("new", last[#last])
+    end)
+
+    it("does not send --stop when nothing is playing", function()
+      config.setup({ interrupt = true })
+      speech.speak("first")
+      assert.equals(1, #vim_mock.jobstarts)
+      assert.equals("first", vim_mock.last_jobstart[#vim_mock.last_jobstart])
+    end)
+  end)
+
   describe("stop", function()
     it("calls spd-say --stop", function()
       speech.stop()

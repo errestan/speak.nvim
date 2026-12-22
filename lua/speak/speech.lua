@@ -149,6 +149,10 @@ function M.speak(text)
   if not text or text == "" then
     return
   end
+  if config.options.interrupt and M.is_speaking() then
+    -- The new chunks below are held until the --stop has finished.
+    M.stop()
+  end
   for _, chunk in ipairs(M.split(text)) do
     table.insert(queue, chunk)
   end

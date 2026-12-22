@@ -131,6 +131,11 @@ Pass a table to |speak-setup| to override the defaults.
                 each sounds depends on the output module.
                 `nil` uses the system default.
 
+  `interrupt`     (boolean, default: `false`)
+                When `true`, new speech stops whatever this plugin is
+                currently saying and drops anything queued. When `false`,
+                new speech waits until earlier speech has finished.
+
   Example: >
     require("speak").setup({
       keymap  = "<leader>s",
