@@ -121,8 +121,25 @@ describe("config", function()
     end)
 
     it("accepts voice", function()
-      config.setup({ voice = "FEMALE1" })
-      assert.equals("FEMALE1", config.options.voice)
+      config.setup({ voice = "female1" })
+      assert.equals("female1", config.options.voice)
+    end)
+
+    it("lower-cases voice, since spd-say rejects upper case", function()
+      config.setup({ voice = "CHILD_FEMALE" })
+      assert.equals("child_female", config.options.voice)
+    end)
+
+    it("rejects an unknown voice", function()
+      config.setup({ voice = "robot" })
+      assert.is_nil(config.options.voice)
+      assert.equals(1, #vim_mock.notifications)
+    end)
+
+    it("rejects a non-string voice", function()
+      config.setup({ voice = 1 })
+      assert.is_nil(config.options.voice)
+      assert.equals(1, #vim_mock.notifications)
     end)
   end)
 

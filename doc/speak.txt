@@ -125,8 +125,10 @@ Pass a table to |speak-setup| to override the defaults.
                 to confirm it works. `nil` uses the system default.
 
   `voice`         (string, default: `nil`)
-                Voice type to request from Speech Dispatcher, e.g. `"MALE1"`,
-                `"FEMALE1"`. Available values depend on the output module.
+                Voice type to request from Speech Dispatcher: one of `"male1"`,
+                `"male2"`, `"male3"`, `"female1"`, `"female2"`, `"female3"`,
+                `"child_male"` or `"child_female"` (case-insensitive). How
+                each sounds depends on the output module.
                 `nil` uses the system default.
 
   Example: >
@@ -137,7 +139,7 @@ Pass a table to |speak-setup| to override the defaults.
       volume  = 50,
       language = "en",
       output_module = "espeak-ng",
-      voice   = "FEMALE1",
+      voice   = "female1",
     })
 <
 

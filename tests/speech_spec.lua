@@ -66,7 +66,7 @@ describe("speech", function()
     it("includes --voice-type when configured", function()
       config.setup({ voice = "MALE1" })
       speech.speak("test")
-      assert.truthy(vim.tbl_contains(vim_mock.last_jobstart, "--voice-type=MALE1"))
+      assert.truthy(vim.tbl_contains(vim_mock.last_jobstart, "--voice-type=male1"))
     end)
 
     it("omits flags for unconfigured options", function()

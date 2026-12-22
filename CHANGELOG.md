@@ -28,6 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The minimum Neovim version is now stated as 0.10; `:checkhealth speak`
   already relied on 0.10 APIs. The plugin reports an error on older versions
   and CI tests v0.10.0.
+- `voice` values are lower-cased and checked against the voice types
+  `spd-say` accepts. The documented `"FEMALE1"` style was rejected by
+  `spd-say` with "Invalid voice", so speech failed.
 - Added the missing `LICENSE` file (GPL-2.0) that the README links to.
 - Text starting with `-` (comments, list items, diff lines, `:Speak --stop`)
   is now spoken instead of being parsed as `spd-say` options, by passing a
