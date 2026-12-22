@@ -69,6 +69,18 @@ describe("speech", function()
       assert.truthy(vim.tbl_contains(vim_mock.last_jobstart, "--voice-type=male1"))
     end)
 
+    it("includes --synthesis-voice when configured", function()
+      config.setup({ synthesis_voice = "English (Great Britain)" })
+      speech.speak("test")
+      assert.truthy(vim.tbl_contains(vim_mock.last_jobstart, "--synthesis-voice=English (Great Britain)"))
+    end)
+
+    it("includes --punctuation-mode when configured", function()
+      config.setup({ punctuation = "ALL" })
+      speech.speak("test")
+      assert.truthy(vim.tbl_contains(vim_mock.last_jobstart, "--punctuation-mode=all"))
+    end)
+
     it("omits flags for unconfigured options", function()
       speech.speak("test")
       local cmd = vim_mock.last_jobstart
@@ -86,8 +98,22 @@ describe("speech", function()
       assert.equals("--", cmd[#cmd - 1])
     end)
 
+    it("passes only --wait, -- and the text by default", function()
+      speech.speak("test")
+      assert.same({ "spd-say", "--wait", "--", "test" }, vim_mock.last_jobstart)
+    end)
+
     it("always places text as the last argument", function()
-      config.setup({ rate = 10, pitch = 5, volume = 20, language = "en" })
+      config.setup({
+        rate = 10,
+        pitch = 5,
+        volume = 20,
+        language = "en",
+        output_module = "espeak-ng",
+        voice = "female2",
+        synthesis_voice = "English (Great Britain)",
+        punctuation = "most",
+      })
       speech.speak("spoken text")
       local cmd = vim_mock.last_jobstart
       assert.equals("spoken text", cmd[#cmd])

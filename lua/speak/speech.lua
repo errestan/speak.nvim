@@ -40,6 +40,12 @@ local function build_cmd(text)
   if opts.voice then
     table.insert(cmd, "--voice-type=" .. opts.voice)
   end
+  if opts.synthesis_voice then
+    table.insert(cmd, "--synthesis-voice=" .. opts.synthesis_voice)
+  end
+  if opts.punctuation then
+    table.insert(cmd, "--punctuation-mode=" .. opts.punctuation)
+  end
 
   -- End-of-options marker so text starting with '-' (comments, list items,
   -- diff lines, ':Speak --stop') is treated as speech, not as spd-say flags.
