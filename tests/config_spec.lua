@@ -14,13 +14,41 @@ describe("config", function()
       assert.equals("gs", config.options.keymap)
     end)
 
-    it("leaves rate, pitch, volume, language, output_module and voice as nil", function()
+    it("leaves every speech option as nil", function()
       assert.is_nil(config.options.rate)
       assert.is_nil(config.options.pitch)
       assert.is_nil(config.options.volume)
       assert.is_nil(config.options.language)
       assert.is_nil(config.options.output_module)
       assert.is_nil(config.options.voice)
+      assert.is_nil(config.options.synthesis_voice)
+      assert.is_nil(config.options.punctuation)
+    end)
+  end)
+
+  describe("unknown options", function()
+    it("warns about and drops an unknown key", function()
+      config.setup({ speed = 20, rate = 10 })
+      assert.is_nil(config.options.speed)
+      assert.equals(10, config.options.rate)
+      assert.equals(1, #vim_mock.notifications)
+      assert.equals(vim.log.levels.WARN, vim_mock.notifications[1].level)
+      assert.truthy(vim_mock.notifications[1].msg:match("speed"))
+    end)
+
+    it("does not warn about any documented option", function()
+      config.setup({
+        keymap = "gs",
+        rate = 1,
+        pitch = 1,
+        volume = 1,
+        language = "en",
+        output_module = "espeak-ng",
+        voice = "male1",
+        synthesis_voice = "English (Great Britain)",
+        punctuation = "some",
+      })
+      assert.equals(0, #vim_mock.notifications)
     end)
   end)
 
@@ -72,6 +100,12 @@ describe("config", function()
 
     it("rejects rate above 100", function()
       config.setup({ rate = 101 })
+      assert.is_nil(config.options.rate)
+      assert.equals(1, #vim_mock.notifications)
+    end)
+
+    it("rejects a fractional rate", function()
+      config.setup({ rate = 20.5 })
       assert.is_nil(config.options.rate)
       assert.equals(1, #vim_mock.notifications)
     end)
@@ -139,6 +173,43 @@ describe("config", function()
     it("rejects a non-string voice", function()
       config.setup({ voice = 1 })
       assert.is_nil(config.options.voice)
+      assert.equals(1, #vim_mock.notifications)
+    end)
+  end)
+
+  describe("string option validation", function()
+    for _, name in ipairs({ "language", "output_module", "synthesis_voice" }) do
+      it("rejects a non-string " .. name, function()
+        config.setup({ [name] = 42 })
+        assert.is_nil(config.options[name])
+        assert.equals(1, #vim_mock.notifications)
+      end)
+
+      it("rejects an empty " .. name, function()
+        config.setup({ [name] = "" })
+        assert.is_nil(config.options[name])
+        assert.equals(1, #vim_mock.notifications)
+      end)
+    end
+
+    it("accepts synthesis_voice", function()
+      config.setup({ synthesis_voice = "English (Great Britain)" })
+      assert.equals("English (Great Britain)", config.options.synthesis_voice)
+    end)
+  end)
+
+  describe("punctuation", function()
+    it("accepts each mode, lower-casing it", function()
+      for _, mode in ipairs({ "none", "SOME", "Most", "all" }) do
+        config.setup({ punctuation = mode })
+        assert.equals(mode:lower(), config.options.punctuation)
+      end
+      assert.equals(0, #vim_mock.notifications)
+    end)
+
+    it("rejects an unknown mode", function()
+      config.setup({ punctuation = "loud" })
+      assert.is_nil(config.options.punctuation)
       assert.equals(1, #vim_mock.notifications)
     end)
   end)

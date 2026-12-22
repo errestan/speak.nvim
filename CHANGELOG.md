@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `synthesis_voice` option to pick a specific synthesiser voice
+  (`spd-say -y`), and `punctuation` option (`none`, `some`, `most`, `all`)
+  to control how much punctuation is read aloud.
+- `setup()` warns about unknown option names, rejects non-integer `rate`,
+  `pitch` and `volume`, and rejects empty or non-string `language`,
+  `output_module` and `synthesis_voice` values.
 - Visual-mode `gs` mapping to speak the current selection (charwise,
   linewise, and blockwise).
 - Neovim integration test suite run in CI against stable and nightly.

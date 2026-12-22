@@ -131,6 +131,20 @@ Pass a table to |speak-setup| to override the defaults.
                 each sounds depends on the output module.
                 `nil` uses the system default.
 
+  `synthesis_voice` (string, default: `nil`)
+                A specific voice of the output module, by name, e.g.
+                `"English (Great Britain)"` for espeak-ng. List the names with
+                `spd-say -o <module> -L`. `nil` uses the system default.
+
+  `punctuation`   (string, default: `nil`)
+                How much punctuation is read aloud: `"none"`, `"some"`,
+                `"most"` or `"all"`. Useful for reading code with `"all"`.
+                `nil` uses the system default.
+
+  `rate`, `pitch` and `volume` must be whole numbers. Invalid values are
+  reported and ignored, as are unknown option names (e.g. a typo such as
+  `speed`).
+
   Example: >
     require("speak").setup({
       keymap  = "<leader>s",
@@ -140,6 +154,7 @@ Pass a table to |speak-setup| to override the defaults.
       language = "en",
       output_module = "espeak-ng",
       voice   = "female1",
+      punctuation = "some",
     })
 <
 
