@@ -41,22 +41,49 @@ local function tbl_contains(tbl, value)
   return false
 end
 
+local next_job_id = 1
+
+local function jobstart(cmd, opts)
+  if M.jobstart_error then
+    error(M.jobstart_error)
+  end
+  -- Like Neovim: an empty Lua table converts to a list, not a dictionary.
+  if type(opts) == "table" and next(opts) == nil then
+    error("Vim:E475: Invalid argument: expected dictionary")
+  end
+  M.last_jobstart = cmd
+  M.last_jobstart_opts = opts
+  M.jobstarts = M.jobstarts or {}
+  table.insert(M.jobstarts, { cmd = cmd, opts = opts })
+  if M.jobstart_return then
+    return M.jobstart_return
+  end
+  next_job_id = next_job_id + 1
+  return next_job_id
+end
+
+local function jobstop(id)
+  M.jobstops = M.jobstops or {}
+  table.insert(M.jobstops, id)
+  return 1
+end
+
+local function notify(msg, level)
+  -- Store notifications so tests can inspect them.
+  M.notifications = M.notifications or {}
+  table.insert(M.notifications, { msg = msg, level = level })
+end
+
 function M.install()
   _G.vim = {
     deepcopy = deep_copy,
     tbl_deep_extend = tbl_deep_extend,
     tbl_contains = tbl_contains,
     log = { levels = log_levels },
-    notify = function(msg, level)
-      -- Store notifications so tests can inspect them.
-      M.notifications = M.notifications or {}
-      table.insert(M.notifications, { msg = msg, level = level })
-    end,
+    notify = notify,
     fn = {
-      jobstart = function(cmd, _opts)
-        M.last_jobstart = cmd
-        return 1
-      end,
+      jobstart = jobstart,
+      jobstop = jobstop,
     },
   }
 end
@@ -64,15 +91,15 @@ end
 function M.reset()
   M.notifications = {}
   M.last_jobstart = nil
+  M.last_jobstart_opts = nil
+  M.jobstarts = {}
+  M.jobstops = {}
+  M.jobstart_return = nil
+  M.jobstart_error = nil
   if _G.vim then
-    _G.vim.fn.jobstart = function(cmd, _opts)
-      M.last_jobstart = cmd
-      return 1
-    end
-    _G.vim.notify = function(msg, level)
-      M.notifications = M.notifications or {}
-      table.insert(M.notifications, { msg = msg, level = level })
-    end
+    _G.vim.fn.jobstart = jobstart
+    _G.vim.fn.jobstop = jobstop
+    _G.vim.notify = notify
   end
 end
 

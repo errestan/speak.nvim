@@ -4,29 +4,50 @@ local operator = require("speak.operator")
 
 local M = {}
 
+-- { mode, lhs } pairs mapped by the most recent setup() call, so a reconfigure
+-- can remove them before mapping the new key (otherwise a changed keymap would
+-- leave the old one dangling and still shadowing whatever it clobbered).
+local mapped_keys = {}
+
+local function clear_keymaps()
+  for _, m in ipairs(mapped_keys) do
+    pcall(vim.keymap.del, m[1], m[2])
+  end
+  mapped_keys = {}
+end
+
 function M.setup(opts)
   config.setup(opts)
 
+  clear_keymaps()
+
   local key = config.options.keymap
+  -- keymap = false (or any non-string) opts out of keymaps entirely; the
+  -- :Speak / :SpeakStop commands remain available via plugin/speak.lua.
+  if type(key) ~= "string" then
+    return
+  end
 
   vim.keymap.set("n", key, operator.operator_expr, {
     expr = true,
     desc = "Speak motion text",
   })
 
-  vim.keymap.set("n", key .. key, function()
+  -- ":<C-u>" (not <Cmd>) so Neovim leaves visual mode and updates '< '> before
+  -- speak_visual() reads them.
+  vim.keymap.set("x", key, ":<C-u>lua require('speak.operator').speak_visual()<CR>", {
+    silent = true,
+    desc = "Speak selection",
+  })
+
+  -- Double the final character to speak the current line, matching the
+  -- gcc/gqq convention (e.g. "gs" -> "gss").
+  local line_key = key .. key:sub(-1)
+  vim.keymap.set("n", line_key, function()
     speech.speak(vim.api.nvim_get_current_line())
   end, { desc = "Speak current line" })
 
-  pcall(vim.api.nvim_del_user_command, "Speak")
-  vim.api.nvim_create_user_command("Speak", function(cmd)
-    speech.speak(cmd.args)
-  end, { nargs = "+", desc = "Read text aloud via speech-dispatcher" })
-
-  pcall(vim.api.nvim_del_user_command, "SpeakStop")
-  vim.api.nvim_create_user_command("SpeakStop", function()
-    speech.stop()
-  end, { desc = "Stop speech-dispatcher playback" })
+  mapped_keys = { { "n", key }, { "x", key }, { "n", line_key } }
 end
 
 return M

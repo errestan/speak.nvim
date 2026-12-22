@@ -25,7 +25,7 @@ Dispatcher to be read aloud.
 ==============================================================================
 2. Requirements                                                *speak-requirements*
 
-  - NeoVim 0.8+
+  - NeoVim 0.10+
   - Speech Dispatcher with the `spd-say` utility
 
 Install Speech Dispatcher: >
@@ -39,6 +39,9 @@ Install Speech Dispatcher: >
 ==============================================================================
 3. Setup                                                           *speak-setup*
 
+The `:Speak` and `:SpeakStop` commands are available as soon as the plugin is
+loaded; calling `setup()` is only needed to register the keymaps.
+
 Call `setup()` from your NeoVim configuration: >
 
   require("speak").setup()
@@ -49,6 +52,12 @@ Or with options: >
     keymap = "gs",  -- default
   })
 <
+To use the commands only, without any keymaps: >
+
+  require("speak").setup({ keymap = false })
+<
+Note: the default keymap `gs` overrides NeoVim's built-in `gs` (|gs|, sleep).
+Set `keymap` to another key, or to `false`, to keep the built-in.
 
 ==============================================================================
 4. Keymaps                                                       *speak-keymaps*
@@ -59,12 +68,14 @@ the operator is mapped to `gs`.
 
   `gs{motion}`    Speak the text covered by {motion}.
   `gss`           Speak the current line.
+  `gs` (visual)   Speak the current visual selection.
 
 Examples: ~
   `gsiw`          Speak the current word.
   `gsap`          Speak the current paragraph.
   `gs3j`          Speak the next 3 lines.
   `gss`           Speak the current line.
+  `{Visual}gs`    Speak the highlighted selection.
 
 The key can be changed via |speak-config|.
 
@@ -86,9 +97,11 @@ Pass a table to |speak-setup| to override the defaults.
 
   Options: ~
 
-  `keymap`        (string, default: `"gs"`)
-                The key used as the speak operator. Doubling the key speaks
-                the current line (e.g. `"gs"` → `gss` speaks the line).
+  `keymap`        (string or false, default: `"gs"`)
+                The key used as the speak operator. Doubling the final
+                character speaks the current line (e.g. `"gs"` → `gss` speaks
+                the line). Set to `false` to register no keymaps. The default
+                `gs` overrides the built-in |gs| (sleep) command.
 
   `rate`          (number, default: `nil`)
                 Speech rate passed to Speech Dispatcher. Accepts values from
@@ -112,8 +125,10 @@ Pass a table to |speak-setup| to override the defaults.
                 to confirm it works. `nil` uses the system default.
 
   `voice`         (string, default: `nil`)
-                Voice type to request from Speech Dispatcher, e.g. `"MALE1"`,
-                `"FEMALE1"`. Available values depend on the output module.
+                Voice type to request from Speech Dispatcher: one of `"male1"`,
+                `"male2"`, `"male3"`, `"female1"`, `"female2"`, `"female3"`,
+                `"child_male"` or `"child_female"` (case-insensitive). How
+                each sounds depends on the output module.
                 `nil` uses the system default.
 
   Example: >
@@ -124,7 +139,7 @@ Pass a table to |speak-setup| to override the defaults.
       volume  = 50,
       language = "en",
       output_module = "espeak-ng",
-      voice   = "FEMALE1",
+      voice   = "female1",
     })
 <
 
