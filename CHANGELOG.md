@@ -17,6 +17,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Speaking more than 128 KiB of text (e.g. `gsG` on a large file) no longer
+  fails with a Lua error (`E903: argument list too long`). Long text is split
+  at whitespace into chunks and spoken in order.
+- `:SpeakStop` now stops everything the plugin has queued, not just the
+  message currently being spoken. Speech is queued inside the plugin and sent
+  to `spd-say` one message at a time.
+- An error raised by `jobstart` is reported as a notification instead of an
+  uncaught Lua error.
+- The minimum Neovim version is now stated as 0.10; `:checkhealth speak`
+  already relied on 0.10 APIs. The plugin reports an error on older versions
+  and CI tests v0.10.0.
+- Added the missing `LICENSE` file (GPL-2.0) that the README links to.
 - Text starting with `-` (comments, list items, diff lines, `:Speak --stop`)
   is now spoken instead of being parsed as `spd-say` options, by passing a
   `--` end-of-options marker before the text.

@@ -19,6 +19,48 @@ local function feed(keys)
   vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(keys, true, false, true), "x", false)
 end
 
+-- A fake spd-say on PATH so the real job/queue code runs without audio. Each
+-- invocation appends its arguments (separated by \1) and a \0 to the log.
+-- SPEAK_FAKE_SLEEP makes speaking calls block, to test stopping mid-speech.
+local fake_dir = vim.fn.tempname()
+vim.fn.mkdir(fake_dir, "p")
+local fake_log = fake_dir .. "/log"
+vim.fn.writefile({
+  "#!/bin/sh",
+  'if [ "$1" = "--list-output-modules" ]; then printf "espeak-ng\\ndummy\\n"; exit 0; fi',
+  'for a in "$@"; do printf "%s\\001" "$a" >> "$SPEAK_FAKE_LOG"; done',
+  'printf "\\000" >> "$SPEAK_FAKE_LOG"',
+  'if [ "$1" != "--stop" ] && [ -n "$SPEAK_FAKE_SLEEP" ]; then sleep "$SPEAK_FAKE_SLEEP"; fi',
+}, fake_dir .. "/spd-say")
+vim.fn.setfperm(fake_dir .. "/spd-say", "rwx------")
+vim.env.PATH = fake_dir .. ":" .. vim.env.PATH
+vim.env.SPEAK_FAKE_LOG = fake_log
+
+-- Return the logged invocations as lists of arguments, and clear the log.
+local function fake_calls()
+  local f = io.open(fake_log, "rb")
+  local calls = {}
+  if f then
+    local data = f:read("*a")
+    f:close()
+    os.remove(fake_log)
+    for call in data:gmatch("([^%z]*)%z") do
+      local args = {}
+      for a in call:gmatch("([^\1]*)\1") do
+        table.insert(args, a)
+      end
+      table.insert(calls, args)
+    end
+  end
+  return calls
+end
+
+local notifications = {}
+local real_notify = vim.notify
+vim.notify = function(msg, level)
+  table.insert(notifications, { msg = msg, level = level })
+end
+
 -- Simulate the plugin being sourced from the runtimepath (-u NONE skips this).
 vim.cmd("runtime! plugin/speak.lua")
 
@@ -35,8 +77,90 @@ check("gs operator mapped (n)", vim.fn.maparg("gs", "n") ~= "")
 check("gss line mapped (n)", vim.fn.maparg("gss", "n") ~= "")
 check("gs selection mapped (x)", vim.fn.maparg("gs", "x") ~= "")
 
--- Capture what would be spoken instead of shelling out to spd-say.
 local speech = require("speak.speech")
+local function wait_idle()
+  return vim.wait(10000, function()
+    return not speech.is_speaking()
+  end, 10)
+end
+
+-- :Speak goes through the real job with text after the -- marker.
+vim.cmd("Speak --stop is spoken")
+wait_idle()
+local calls = fake_calls()
+check(":Speak runs spd-say once", #calls == 1)
+check(
+  ":Speak passes text after --",
+  calls[1] and calls[1][#calls[1]] == "--stop is spoken" and calls[1][#calls[1] - 1] == "--"
+)
+
+-- Text longer than the kernel's 128 KiB argument limit is spoken in chunks.
+local long = string.rep("lorem ipsum dolor sit amet ", 12000) -- ~320 KB
+notifications = {}
+local ok_long = pcall(speech.speak, long)
+check("long text does not raise", ok_long)
+check("long text finishes", wait_idle())
+calls = fake_calls()
+local spoken, within = {}, true
+for _, args in ipairs(calls) do
+  table.insert(spoken, args[#args])
+  within = within and #args[#args] <= speech.max_chunk
+end
+check("long text is split into several calls", #calls > 1)
+check("every chunk is within the limit", within)
+check("chunks reassemble to the original text", table.concat(spoken, " ") == vim.trim(long))
+check("long text raises no notifications", #notifications == 0)
+
+-- :SpeakStop stops the current chunk and drops the rest of the queue.
+vim.env.SPEAK_FAKE_SLEEP = "5"
+notifications = {}
+speech.speak(string.rep("x ", speech.max_chunk)) -- two chunks
+vim.wait(2000, function()
+  local f = io.open(fake_log, "rb")
+  if f then
+    f:close()
+  end
+  return f ~= nil
+end, 10)
+vim.cmd("SpeakStop")
+check("nothing is queued after :SpeakStop", not speech.is_speaking())
+vim.wait(500, function()
+  return false
+end)
+calls = fake_calls()
+local texts, stops = 0, 0
+for _, args in ipairs(calls) do
+  if args[1] == "--stop" then
+    stops = stops + 1
+  else
+    texts = texts + 1
+  end
+end
+check(":SpeakStop sends spd-say --stop", stops == 1)
+check(":SpeakStop prevents the second chunk", texts == 1)
+check("killed job reports no error", #notifications == 0)
+vim.env.SPEAK_FAKE_SLEEP = nil
+
+-- :checkhealth reports a configured output module as available or missing.
+local function health_report()
+  vim.cmd("checkhealth speak")
+  local text = table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n")
+  vim.cmd("bwipeout!")
+  return text
+end
+local config = require("speak.config")
+config.setup({ output_module = "espeak-ng" })
+local report = health_report()
+check("health finds spd-say", report:find("spd%-say found") ~= nil)
+check("health accepts an installed module", report:find("output_module 'espeak%-ng' is available") ~= nil)
+config.setup({ output_module = "nonexistent" })
+report = health_report()
+check("health warns about a missing module", report:find("'nonexistent' is not in the daemon's module list") ~= nil)
+speak.setup()
+
+vim.notify = real_notify
+
+-- Capture what would be spoken instead of shelling out to spd-say.
 local captured
 speech.speak = function(text)
   captured = text
