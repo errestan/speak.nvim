@@ -235,6 +235,50 @@ captured = nil
 local ok = pcall(feed, "gs$")
 check("gs$ to end-of-line does not error", ok and captured == "hello world")
 
+-- multibyte text: whole characters only, and blocks use screen columns
+vim.api.nvim_buf_set_lines(0, 0, -1, false, { "un thé noir", "ab", "日本語 テキスト" })
+
+vim.api.nvim_win_set_cursor(0, { 3, 0 })
+captured = nil
+feed("gsl")
+check("gsl on a multibyte character speaks the whole character", captured == "日")
+
+vim.api.nvim_win_set_cursor(0, { 1, 3 })
+captured = nil
+feed("vllgs")
+check("visual selection ending on a multibyte character includes it", captured == "thé")
+
+vim.o.selection = "exclusive"
+vim.api.nvim_win_set_cursor(0, { 1, 3 })
+captured = nil
+feed("gse")
+check("operator ignores 'selection'=exclusive", captured == "thé")
+captured = nil
+feed("vllgs")
+check("visual selection respects 'selection'=exclusive", captured == "th")
+vim.o.selection = "inclusive"
+
+-- Block from screen column 4 ("t" in line 1) to column 6 (the end of the
+-- double-width 語 in line 3): "thé", nothing from the short line 2, and 語
+-- but not 本 (columns 3-4, only half inside the block).
+vim.api.nvim_win_set_cursor(0, { 1, 3 })
+captured = nil
+feed("<C-v>")
+vim.api.nvim_win_set_cursor(0, { 3, 6 }) -- byte 6 is the first byte of 語
+feed("gs")
+check("blockwise selection uses screen columns", captured == "thé 語")
+
+vim.api.nvim_win_set_cursor(0, { 1, 3 })
+captured = nil
+feed("<C-v>jj$gs")
+check("$-extended block reads to each line's end without padding", captured == "thé noir 語 テキスト")
+
+vim.api.nvim_buf_set_lines(0, 0, -1, false, { "    indented", "", "  text" })
+vim.api.nvim_win_set_cursor(0, { 1, 0 })
+captured = nil
+feed("gs2j")
+check("linewise speech drops indentation and blank lines", captured == "indented text")
+
 -- keymap = false disables keymaps but keeps the commands
 speak.setup({ keymap = false })
 check("keymap=false removes gs (n)", vim.fn.maparg("gs", "n") == "")
