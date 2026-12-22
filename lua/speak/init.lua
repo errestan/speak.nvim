@@ -1,5 +1,4 @@
 local config = require("speak.config")
-local speech = require("speak.speech")
 local operator = require("speak.operator")
 
 local M = {}
@@ -41,11 +40,13 @@ function M.setup(opts)
   })
 
   -- Double the final character to speak the current line, matching the
-  -- gcc/gqq convention (e.g. "gs" -> "gss").
+  -- gcc/gqq convention (e.g. "gs" -> "gss"). Going through the operator with
+  -- the "_" motion makes a count speak that many lines (3gss) and lets "."
+  -- repeat it.
   local line_key = key .. key:sub(-1)
   vim.keymap.set("n", line_key, function()
-    speech.speak(vim.api.nvim_get_current_line())
-  end, { desc = "Speak current line" })
+    return operator.operator_expr() .. "_"
+  end, { expr = true, desc = "Speak current line" })
 
   mapped_keys = { { "n", key }, { "x", key }, { "n", line_key } }
 end
