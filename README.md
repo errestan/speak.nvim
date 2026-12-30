@@ -39,7 +39,7 @@ Using [lazy.nvim](https://github.com/folke/lazy.nvim):
 | Keymap | Action |
 |--------|--------|
 | `gs<motion>` | Speak text covered by motion |
-| `gss` | Speak current line |
+| `gss` | Speak current line (`3gss` speaks three lines) |
 | `gs` (visual) | Speak the current selection |
 
 Examples:
@@ -50,6 +50,9 @@ Examples:
 | `gsap` | current paragraph |
 | `gs3j` | next 3 lines |
 | `gss` | current line |
+| `3gss` | current line and the two below |
+
+Like other operators, `.` repeats the last `gs` command.
 
 ### Commands
 

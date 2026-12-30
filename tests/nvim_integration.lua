@@ -223,6 +223,27 @@ captured = nil
 feed("gss")
 check("gss speaks the current line", captured == "second line")
 
+-- a count on the line mapping speaks that many lines
+vim.api.nvim_win_set_cursor(0, { 1, 0 })
+captured = nil
+feed("2gss")
+check("2gss speaks two lines", captured == "hello world second line")
+
+-- "." repeats the line mapping (with its count) and the operator
+vim.api.nvim_win_set_cursor(0, { 3, 0 })
+feed("gss")
+vim.api.nvim_win_set_cursor(0, { 1, 0 })
+captured = nil
+feed(".")
+check(". repeats gss", captured == "hello world")
+
+vim.api.nvim_win_set_cursor(0, { 2, 0 })
+feed("gsiw")
+vim.api.nvim_win_set_cursor(0, { 3, 0 })
+captured = nil
+feed(".")
+check(". repeats gsiw", captured == "third")
+
 -- visual selection
 vim.api.nvim_win_set_cursor(0, { 3, 0 })
 captured = nil
