@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_call:
 
 jobs:
   lint-and-test:
@@ -22,7 +23,7 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           version: latest
-          args: --check lua/
+          args: --check lua/ tests/
 
       - name: Check spelling
         run: codespell
@@ -32,3 +33,24 @@ jobs:
 
       - name: Test
         run: make test
+
+  integration:
+    name: Neovim integration
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # v0.10.0 is the oldest supported release (see README).
+        neovim: [v0.10.0, stable, nightly]
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Neovim
+        uses: rhysd/action-setup-vim@v1
+        with:
+          neovim: true
+          version: ${{ matrix.neovim }}
+
+      - name: Run integration tests
+        run: make test-nvim

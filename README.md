@@ -6,7 +6,7 @@ A NeoVim plugin that reads buffer text aloud using [Speech Dispatcher](https://f
 
 ## Requirements
 
-- NeoVim 0.8+
+- NeoVim 0.10+
 - `spd-say` (part of the `speech-dispatcher` package)
 
 ```sh
@@ -40,6 +40,7 @@ Using [lazy.nvim](https://github.com/folke/lazy.nvim):
 |--------|--------|
 | `gs<motion>` | Speak text covered by motion |
 | `gss` | Speak current line |
+| `gs` (visual) | Speak the current selection |
 
 Examples:
 
@@ -59,15 +60,22 @@ Examples:
 
 ## Configuration
 
+The `:Speak` and `:SpeakStop` commands work as soon as the plugin loads;
+`setup()` is only needed to register the keymaps.
+
 Pass options to `setup()` to override the defaults:
 
 ```lua
 require("speak").setup({
   -- Key used as the speak operator (default: "gs").
-  -- Double the key to speak the current line (e.g. "gss").
+  -- Doubling the final character speaks the current line (e.g. "gss").
+  -- Set to false to register no keymaps (commands still work).
   keymap = "gs",
 })
 ```
+
+> **Note:** the default `gs` overrides NeoVim's built-in `gs` (sleep). Choose
+> another key, or set `keymap = false`, to keep the built-in.
 
 ## License
 

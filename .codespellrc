@@ -1,0 +1,4 @@
+[codespell]
+# Shared config so CI (`codespell`) and pre-commit use the same settings.
+ignore-words = .codespellignore
+skip = ./.git
